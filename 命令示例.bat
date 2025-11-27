@@ -1,0 +1,1 @@
+pyftsubset  "OPPOSans-Regular.otf"   --output-file="OPPOSans-Regular.subset.woff2"   --flavor=woff2    --text-file=3500+symbols.txt   --layout-features='*'    --symbol-cmap    --ignore-missing-unicodes    --glyph-names  --retain-gids  --name-IDs='*'   --legacy-cmap  --no-prune-unicode-ranges    --no-prune-unicode-ranges    --desubroutinize     --hinting

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      div {
+        margin: 20px 10px;
+      }
+      #status {
+        color: yellowgreen;
+      }
+      #tip {
+        color: red;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div>
+        <span>压缩用字符集文件：</span>
+        <select id="charset"></select>
+        <a
+          target="_blank"
+          href="https://github.com/wy-luke/All-Chinese-Character-Set"
+          >说明</a
+        >
+      </div>
+      <div>
+        <span>输出字体格式：</span>
+        <select id="fontType">
+          <option value="woff2">woff2</option>
+          <option value="woff">woff</option>
+          <!-- <option value="ttf">ttf</option> -->
+          <!-- <option value="otf">otf</option> -->
+        </select>
+        <span style="color: yellowgreen;">注意：某些字体格式无法直接转换压缩</span>
+      </div>
+      <div>
+        <span>上传字体源文件并压缩：</span
+        ><input type="file" id="file" oninput="upload(event)" />
+      </div>
+      <div id="status"></div>
+      <a href="" style="width: 0; height: 0" id="downloadA"></a>
+      <div>
+        <span id="tip"
+          >注意：如果字在web端显示有锯齿，请先前往
+          <a target="_blank" href="https://cloudconvert.com/">CloudConvert</a>
+          转换格式优化锯齿后，再使用本工具进行压缩。</span
+        >
+      </div>
+    </div>
+    <script>
+      // 获取字符集文件列表
+      getCharset();
+      function getCharset() {
+        fetch("/api/readCharset")
+          .then((res) => res.json())
+          .then((res) => {
+            console.log(res);
+            const select = document.querySelector("#charset");
+            res.data.forEach((item) => {
+              const option = document.createElement("option");
+              option.value = item.fileName;
+              option.text = item.fileName;
+              select.appendChild(option);
+            });
+          });
+      }
+
+      // 上传字体源文件并压缩
+      function upload(event) {
+        var e = window.event || event;
+        var file = e.target.files[0];
+        var charset = document.querySelector("#charset").value;
+        var fontType = document.querySelector("#fontType").value;
+        var formData = new FormData();
+        formData.append("file", file);
+        formData.append("fontType", fontType);
+        formData.append("charset", charset);
+        document.querySelector("#status").innerHTML = "正在处理中，请稍等...(耗时可能为几十秒到几分钟，耗时和服务器性能有关)";
+        document.querySelector("#file").disabled = true;
+        fetch("/api/uploadAndCompress", {
+          method: "POST",
+          body: formData,
+        })
+          .then((res) => res.json())
+          .then((res) => {
+            document.querySelector("#file").disabled = false;
+            if (res.success) {
+              document.querySelector("#status").innerHTML = "";
+              document.querySelector("#downloadA").href =
+                location.origin + res.filePath;
+              document.querySelector("#downloadA").click();
+              setTimeout(() => {
+                document.querySelector("#downloadA").href = "";
+              }, 500);
+            } else {
+              document.querySelector("#status").innerHTML = res.message;
+              alert(res.message);
+            }
+          })
+          .catch((err) => {
+            document.querySelector("#file").disabled = false;
+            document.querySelector("#status").innerHTML = "接口出错！";
+          });
+      }
+    </script>
+  </body>
+</html>
